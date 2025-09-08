@@ -16,8 +16,198 @@
 	<body>
 		<div class="reveal">
 			<div class="slides">
-				<section>Slide 1</section>
-				<section>Slide 2</section>
+				<section>
+					<section>
+						<h1>mitmproxy</h1>
+						<p>
+							<a href="https://mitmproxy.org/" target="_blank">https://mitmproxy.org/</a>
+						</p>
+					</section>
+					<section>
+						<iframe src="https://mitmproxy.org/" width="100%" height="600" style="border:none;"></iframe>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h1>Overview</h1>
+					</section>
+					<section>
+						<ul>
+							<li>An interactive, SSL-capable intercepting proxy</li>
+							<li>Allows inspection and modification of HTTP and HTTPS traffic</li>
+							<li>Supports scripting for automated testing and manipulation</li>
+							<li>Useful for debugging, penetration testing, and privacy analysis</li>
+						</ul>
+					</section>
+					<section data-auto-animate>
+						<h3>Installation</h3>
+						<pre><code class="bash">brew install mitmproxy # For Homebrew on Mac</code></pre>
+						<a href="https://docs.mitmproxy.org/stable/overview/installation/" target="_blank">Installation Guide (Windows/Linux)</a>
+						<br>
+						<a href="https://hub.docker.com/r/mitmproxy/mitmproxy" target="_blank">Docker Hub: mitmproxy/mitmproxy</a>
+						<pre><code class="bash">docker run -it --rm -p 8080:8080 mitmproxy/mitmproxy mitmproxy
+--mode transparent --showhost</code></pre>
+							<small>Don't forget that a docker container runs in its own subnet adding a potential layer of complexity</small>
+					</section>
+					<section data-auto-animate>
+						<h3>Installation</h3>
+						<iframe src="https://docs.mitmproxy.org/stable/overview/installation/" width="100%" height="600" style="border:none;"></iframe>
+					</section>
+					<section>
+						<h3>Usage Types</h3>
+						<ul>
+							<li><b>mitmproxy</b>: Interactive console interface</li>
+							<li><b>mitmdump</b>: Command-line version for scripting and automation</li>
+							<li><b>mitmweb</b>: Web-based interface for easier access and visualization</li>
+						</ul>
+					</section>
+					<section>
+						<h3>Test mitmproxy with httpbin</h3>
+						<iframe src="https://httpbin.org/" width="100%" height="600" style="border:none;"></iframe>
+						<small>
+							<a href="https://httpbin.org/" target="_blank">httpbin.org</a>
+						</small>
+						<pre><code class="bash">docker run -it --rm -p 8081:80 kennethreitz/httpbin</code></pre>
+						<small>This command runs httpbin locally on port 8081.</small>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h1>mitmproxy</h1>
+					</section>
+					<section>
+						<pre><code class="bash">mitmproxy --mode reverse:https://httpbin.org/ --listen-port 9090</code></pre>
+						<p>
+							<small>This command starts mitmproxy in reverse proxy mode, forwarding traffic to <code>httpbin.org</code> and listening on port <b>9090</b>.</small>
+						</p>
+					</section>
+					<section>
+						<h3>Example <code>curl</code> Calls</h3>
+						<ul>
+							<li>
+								<p>Send a GET request through the reverse proxy:</p>
+								<pre><code class="bash">curl -x http://localhost:9090 http://httpbin.org/get</code></pre>
+							</li>
+							<li>
+								<p>Send a POST request with data:</p>
+								<pre><code class="bash">curl -x http://localhost:9090 -d "foo=bar" http://httpbin.org/post</code></pre>
+							</li>
+							<li>
+								<p>Send a request with custom headers:</p>
+								<pre><code class="bash">curl -x http://localhost:9090 -H "X-Test: 123" http://httpbin.org/headers</code></pre>
+							</li>
+						</ul>
+						<small>Replace <code>localhost:9090</code> with your mitmproxy host/port if different.</small>
+					</section>
+					<section>
+						<h3>Start mitmproxy with Recording</h3>
+						<pre><code class="bash">mitmproxy --mode reverse:https://httpbin.org/ --listen-port 9090 --save-stream-file flows.mitm</code></pre>
+						<p>
+							<small>
+								This command starts mitmproxy in reverse proxy mode and records all traffic to <code>flows.mitm</code> for later analysis or replay.
+							</small>
+						</p>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h1>mitmdump</h1>
+					</section>
+					<section>
+						<h3>Replay a Flow File with mitmdump</h3>
+						<pre><code class="bash">mitmdump -r flows.mitm</code></pre>
+						<p>
+							<small>
+								This command replays the previously recorded <code>flows.mitm</code> file, allowing you to simulate the same HTTP traffic for testing or debugging.
+							</small>
+						</p>
+					</section>
+					<section>
+						<h3>Options</h3>
+						<iframe src="https://docs.mitmproxy.org/stable/concepts/options/" width="100%" height="600" style="border:none;"></iframe>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h1>mitmweb</h1>
+					</section>
+					<section>
+						<pre><code class="bash">mitmweb --mode reverse:https://httpbin.org/ --listen-port 9090 --web-port 8082</code></pre>
+						<p>
+							<small>This command starts mitmweb in reverse proxy mode, forwarding traffic to <code>httpbin.org</code>, listening on port <b>9090</b>, and serving the web interface on port <b>8082</b>.</small>
+						</p>
+					</section>
+				</section>
+				<section>
+					<section>
+						<h2>some other information</h2>
+					</section>
+					<section>
+						<h3 style="text-align:center;">Proxy Modes</h3>
+						<div style="display: flex; justify-content: center; gap: 60px;">
+							<div>
+								<h4 style="margin-bottom: 8px;">Recommended</h4>
+								<ul>
+									<li>Regular</li>
+									<li>Local Capture</li>
+									<li>WireGuard</li>
+									<li>Reverse</li>
+								</ul>
+							</div>
+							<div>
+								<h4 style="margin-bottom: 8px;">Advanced Modes</h4>
+								<ul>
+									<li>Transparent</li>
+									<li>TUN Interface</li>
+									<li>Upstream</li>
+									<li>SOCKS</li>
+									<li>DNS</li>
+								</ul>
+							</div>
+						</div>
+						<div style="text-align:center; margin-top: 24px;"></div>
+							<a href="https://docs.mitmproxy.org/stable/concepts/modes/" target="_blank">Details</a>
+					</section>
+					<section>
+						<h3>Certificates</h3>
+						<ul>
+							<li>mitmproxy generates its own CA certificate</li>
+							<li>Clients must trust this CA to intercept HTTPS traffic</li>
+							<li>alternatively, you can provide your own CA certificate</li>
+							<li>mTLS Support is also available (client to proxy; proxy to server) <a href="https://datatracker.ietf.org/doc/html/rfc8705" target="_blank">RFC 8705</a></li>
+						</ul>
+					</section>
+					<section data-auto-animate>
+						<h3>Scripting</h3>
+						<ul>
+							<li>mitmproxy supports Python scripts to automate tasks</li>
+							<li>Scripts can modify requests and responses on-the-fly</li>
+							<li>Useful for testing, data extraction, and custom behaviors</li>
+						</ul>
+						<pre><code class="bash">mitmproxy --listen-port 9090 -s example.py</code></pre>
+					</section>
+					<section data-auto-animate>
+						<h3>Scripting</h3>
+						<pre><code class="python">def request(flow):
+	# Modify all requests to add a custom header
+	flow.request.headers["X-My-Header"] = "Hello from mitmproxy"
+
+def response(flow):
+	# Log the URL and status code of all responses
+	print(f"URL: {flow.request.pretty_url} - Status: {flow.response.status_code}")
+						</code></pre>
+					</section>
+				</section>
+				<section>
+					<section>
+						<iframe src="https://docs.mitmproxy.org/stable/tutorials/highscores/" width="100%" height="600" style="border:none;"></iframe>
+						<p>
+							<small>
+								<a href="https://docs.mitmproxy.org/stable/tutorials/highscores/" target="_blank">Read the full tutorial</a>
+							</small>
+						</p>
+					</section>
+				</section>
 			</div>
 		</div>
 
